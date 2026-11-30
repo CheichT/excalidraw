@@ -32,12 +32,19 @@ import {
   type ColorDefaultKey,
 } from "../actions/colorTargets";
 
+import Stack from "../ui/Stack";
+
+import { FixedSideContainer } from "../ui/FixedSideContainer";
+
+import { Island } from "../ui/Island";
+
+import { Toast } from "../ui/Toast";
+
 import { SelectedShapeActions, CompactShapeActions } from "./Actions";
 import { LoadingMessage } from "./LoadingMessage";
 import { MobileMenu } from "./MobileMenu";
 import { PasteChartDialog } from "./PasteChartDialog";
 import { Section } from "./Section";
-import Stack from "./Stack";
 import { UserList } from "./UserList";
 import { PenModeButton } from "./PenModeButton";
 import Footer from "./footer/Footer";
@@ -54,13 +61,13 @@ import { Stats } from "./Stats";
 import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
 import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
-import { FixedSideContainer } from "./FixedSideContainer";
+
 import { HelpDialog } from "./HelpDialog";
 import { ImageExportDialog } from "./ImageExportDialog";
-import { Island } from "./Island";
+
 import { JSONExportDialog } from "./JSONExportDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
-import { Toast } from "./Toast";
+
 import { Toolbar } from "./Toolbar";
 import {
   ViewportStatusBadge,
@@ -214,7 +221,6 @@ const LayerUI = ({
         elements={elements}
         appState={appState}
         files={files}
-        actionManager={actionManager}
         exportOpts={UIOptions.canvasActions.export}
         canvas={canvas}
         setAppState={setAppState}
@@ -235,7 +241,6 @@ const LayerUI = ({
         elements={elements}
         appState={appState}
         files={files}
-        actionManager={actionManager}
         onExportImage={onExportImage}
         onCloseRequest={() => setAppState({ openDialog: null })}
         name={app.getName()}
@@ -289,13 +294,7 @@ const LayerUI = ({
               maxHeight: `${stylesPanelMaxHeight}px`,
             }}
           >
-            <CompactShapeActions
-              appState={appState}
-              elementsMap={app.scene.getNonDeletedElementsMap()}
-              renderAction={actionManager.renderAction}
-              app={app}
-              setAppState={setAppState}
-            />
+            <CompactShapeActions />
           </Island>
         ) : (
           <Island
@@ -307,12 +306,7 @@ const LayerUI = ({
             data-viewport-ui="side"
             data-viewport-ui-name="stylesPanel"
           >
-            <SelectedShapeActions
-              appState={appState}
-              elementsMap={app.scene.getNonDeletedElementsMap()}
-              renderAction={actionManager.renderAction}
-              app={app}
-            />
+            <SelectedShapeActions />
           </Island>
         )}
       </Section>
@@ -635,7 +629,6 @@ const LayerUI = ({
           app={app}
           appState={appState}
           elements={elements}
-          actionManager={actionManager}
           renderJSONExportDialog={renderJSONExportDialog}
           renderImageExportDialog={renderImageExportDialog}
           setAppState={setAppState}
@@ -677,7 +670,6 @@ const LayerUI = ({
             {renderFixedSideContainer()}
             <Footer
               appState={appState}
-              actionManager={actionManager}
               showExitZenModeBtn={showExitZenModeBtn}
               renderWelcomeScreen={renderWelcomeScreen}
               defaultUIEnabled={defaultUIEnabled}

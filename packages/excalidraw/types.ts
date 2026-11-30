@@ -1268,6 +1268,7 @@ export type AppClassProperties = {
   scene: App["scene"];
   syncActionResult: App["syncActionResult"];
   fonts: App["fonts"];
+  history: App["history"];
   clipboard: App["clipboard"];
   id: App["id"];
   onInsertElements: App["onInsertElements"];

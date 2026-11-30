@@ -6,13 +6,18 @@ import { KEYS } from "@excalidraw/common";
 import { useTunnels } from "../context/tunnels";
 import { t } from "../i18n";
 
-import { useEditorInterface, useStylesPanelMode } from "./App";
+import { Island } from "../ui/Island";
+
+import Stack from "../ui/Stack";
+
+import { useEditorInterface, useStylesPanelMode } from "../headless";
+
+import DropdownMenu from "../ui/dropdownMenu/DropdownMenu";
+
 import { HintViewer } from "./HintViewer";
-import { Island } from "./Island";
 import { LockButton } from "./LockButton";
 import { PenModeButton } from "./PenModeButton";
-import Stack from "./Stack";
-import DropdownMenu from "./dropdownMenu/DropdownMenu";
+
 import {
   drawShapeToolIcon,
   EmbedIcon,

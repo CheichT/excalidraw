@@ -6,16 +6,16 @@ import { isShallowEqual } from "@excalidraw/common";
 
 import { t } from "../i18n";
 
-import { useExcalidrawActionManager } from "./App";
+import { Island } from "../ui/Island";
+import { QuickSearch } from "../ui/QuickSearch";
+import { ScrollableList } from "../ui/ScrollableList";
+import { Tooltip } from "../ui/Tooltip";
+
 import { chevronDownIcon } from "./icons";
-import { Island } from "./Island";
-import { QuickSearch } from "./QuickSearch";
-import { ScrollableList } from "./ScrollableList";
-import { Tooltip } from "./Tooltip";
+import { CollaboratorControl } from "./controls/CollaboratorControl";
 
 import "./UserList.scss";
 
-import type { ActionManager } from "../actions/manager";
 import type { Collaborator, SocketId } from "../types";
 
 export type GoToCollaboratorComponentProps = {
@@ -52,14 +52,12 @@ const ConditionalTooltipWrapper = ({
   );
 
 const renderCollaborator = ({
-  actionManager,
   collaborator,
   socketId,
   withName = false,
   shouldWrapWithTooltip = false,
   isBeingFollowed,
 }: {
-  actionManager: ActionManager;
   collaborator: Collaborator;
   socketId: SocketId;
   withName?: boolean;
@@ -72,7 +70,7 @@ const renderCollaborator = ({
     withName,
     isBeingFollowed,
   };
-  const avatarJSX = actionManager.renderAction("goToCollaborator", data);
+  const avatarJSX = <CollaboratorControl data={data} />;
 
   return (
     <ConditionalTooltipWrapper
@@ -126,8 +124,6 @@ export const UserList = React.memo(
     userToFollow,
     currentUserControls,
   }: UserListProps) => {
-    const actionManager = useExcalidrawActionManager();
-
     const resolvedCurrentUserControls =
       typeof currentUserControls === "function"
         ? currentUserControls(!!mobile)
@@ -207,7 +203,6 @@ export const UserList = React.memo(
 
     const firstNAvatarsJSX = firstNCollaborators.map((collaborator) => {
       const avatarJSX = renderCollaborator({
-        actionManager,
         collaborator,
         socketId: collaborator.socketId,
         shouldWrapWithTooltip: true,
@@ -257,7 +252,6 @@ export const UserList = React.memo(
                       </div>,
                       filteredCollaborators.map((c) =>
                         renderCollaborator({
-                          actionManager,
                           collaborator: c,
                           socketId: c.socketId,
                           withName: true,
@@ -296,7 +290,6 @@ export const UserList = React.memo(
         <div className="UserList_mobile__avatars">
           {collaboratorsArray.map((collaborator) =>
             renderCollaborator({
-              actionManager,
               collaborator,
               socketId: collaborator.socketId,
               shouldWrapWithTooltip: true,

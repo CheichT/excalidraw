@@ -16,9 +16,11 @@ import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { t } from "../../i18n";
 import { isGridModeEnabled } from "../../snapping";
-import { useExcalidrawAppState, useExcalidrawSetAppState } from "../App";
-import { Island } from "../Island";
+
+import { Island } from "../../ui/Island";
 import { CloseIcon } from "../icons";
+
+import { useCanvasOverlayState, useSetEditorState } from "../../headless";
 
 import Angle from "./Angle";
 import CanvasGrid from "./CanvasGrid";
@@ -49,7 +51,7 @@ interface StatsProps {
 const STATS_TIMEOUT = 50;
 
 export const Stats = (props: StatsProps) => {
-  const appState = useExcalidrawAppState();
+  const appState = useCanvasOverlayState();
   const sceneNonce = props.app.scene.getSceneNonce() || 1;
   const selectedElements = props.app.scene.getSelectedElements({
     selectedElementIds: appState.selectedElementIds,
@@ -130,7 +132,7 @@ export const StatsInner = memo(
     const scene = app.scene;
     const elements = scene.getNonDeletedElements();
     const elementsMap = scene.getNonDeletedElementsMap();
-    const setAppState = useExcalidrawSetAppState();
+    const setAppState = useSetEditorState();
 
     const singleElement =
       selectedElements.length === 1 ? selectedElements[0] : null;

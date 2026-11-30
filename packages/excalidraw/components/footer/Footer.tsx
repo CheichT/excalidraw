@@ -1,20 +1,17 @@
 import clsx from "clsx";
 
-import { actionShortcuts } from "../../actions";
 import { useTunnels } from "../../context/tunnels";
+import { useEditorPermissions, useExecuteCommand } from "../../headless";
 import { ExitZenModeButton, UndoRedoActions, ZoomActions } from "../Actions";
-import { useApp } from "../App";
 import { HelpButton } from "../HelpButton";
 import { Minimap } from "../Minimap/Minimap";
 import { Section } from "../Section";
-import Stack from "../Stack";
+import Stack from "../../ui/Stack";
 
-import type { ActionManager } from "../../actions/manager";
 import type { UIAppState } from "../../types";
 
 const Footer = ({
   appState,
-  actionManager,
   showExitZenModeBtn,
   renderWelcomeScreen,
   defaultUIEnabled,
@@ -22,7 +19,6 @@ const Footer = ({
   minimapUIEnabled,
 }: {
   appState: UIAppState;
-  actionManager: ActionManager;
   showExitZenModeBtn: boolean;
   renderWelcomeScreen: boolean;
   defaultUIEnabled: boolean;
@@ -31,7 +27,8 @@ const Footer = ({
   minimapUIEnabled: boolean;
 }) => {
   const { FooterCenterTunnel, WelcomeScreenHelpHintTunnel } = useTunnels();
-  const app = useApp();
+  const { navigationEnabled } = useEditorPermissions();
+  const toggleShortcuts = useExecuteCommand("toggleShortcuts");
 
   return (
     <footer
@@ -40,7 +37,7 @@ const Footer = ({
     >
       {/* footer-left is not faded out in zen mode: it holds the zoom controls,
           which stay visible (chrome-less). Its children opt in individually. */}
-      {(defaultUIEnabled || (zoomUIEnabled && app.isNavigationEnabled())) && (
+      {(defaultUIEnabled || (zoomUIEnabled && navigationEnabled)) && (
         <div className="layer-ui__wrapper__footer-left zen-mode-transition">
           {minimapUIEnabled && appState.minimapEnabled && (
             <Minimap
@@ -52,19 +49,16 @@ const Footer = ({
           )}
           <Stack.Col gap={2}>
             <Section heading="canvasActions">
-              {(zoomUIEnabled || minimapUIEnabled) &&
-                app.isNavigationEnabled() && (
-                  <ZoomActions
-                    actionManager={actionManager}
-                    zoomUIEnabled={zoomUIEnabled}
-                    minimapUIEnabled={minimapUIEnabled}
-                    zenModeEnabled={appState.zenModeEnabled}
-                  />
-                )}
+              {(zoomUIEnabled || minimapUIEnabled) && navigationEnabled && (
+                <ZoomActions
+                  zoomUIEnabled={zoomUIEnabled}
+                  minimapUIEnabled={minimapUIEnabled}
+                  zenModeEnabled={appState.zenModeEnabled}
+                />
+              )}
 
               {defaultUIEnabled && !appState.viewModeEnabled && (
                 <UndoRedoActions
-                  renderAction={actionManager.renderAction}
                   className={clsx("zen-mode-transition", {
                     "layer-ui__wrapper__footer-left--transition-bottom":
                       appState.zenModeEnabled,
@@ -88,18 +82,13 @@ const Footer = ({
           <div style={{ position: "relative" }}>
             {renderWelcomeScreen && <WelcomeScreenHelpHintTunnel.Out />}
             {defaultUIEnabled && (
-              <HelpButton
-                onClick={() => actionManager.executeAction(actionShortcuts)}
-              />
+              <HelpButton onClick={() => toggleShortcuts(undefined, "api")} />
             )}
           </div>
         </div>
       )}
       {defaultUIEnabled && (
-        <ExitZenModeButton
-          actionManager={actionManager}
-          showExitZenModeBtn={showExitZenModeBtn}
-        />
+        <ExitZenModeButton showExitZenModeBtn={showExitZenModeBtn} />
       )}
     </footer>
   );

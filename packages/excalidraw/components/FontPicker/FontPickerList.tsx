@@ -21,22 +21,23 @@ import type { ValueOf } from "@excalidraw/common/utility-types";
 import { Fonts } from "../../fonts";
 import { t } from "../../i18n";
 import {
-  useApp,
-  useAppProps,
-  useExcalidrawContainer,
+  useEditorContainer,
+  useEditorFonts,
+  useEditorProps,
+  useGetEditorState,
   useStylesPanelMode,
-} from "../App";
-import { PropertiesPopover } from "../PropertiesPopover";
-import { QuickSearch } from "../QuickSearch";
-import { ScrollableList } from "../ScrollableList";
+} from "../../headless";
+import { PropertiesPopover } from "../../ui/PropertiesPopover";
+import { QuickSearch } from "../../ui/QuickSearch";
+import { ScrollableList } from "../../ui/ScrollableList";
 import { TopPicksTip } from "../TopPicksDnD/TopPicksTip";
-import DropdownMenuGroup from "../dropdownMenu/DropdownMenuGroup";
+import DropdownMenuGroup from "../../ui/dropdownMenu/DropdownMenuGroup";
 import {
   DropDownMenuItemBadgeType,
   DropDownMenuItemBadge,
-} from "../dropdownMenu/DropdownMenuItem";
-import MenuItemContent from "../dropdownMenu/DropdownMenuItemContent";
-import { getDropdownMenuItemClassName } from "../dropdownMenu/common";
+} from "../../ui/dropdownMenu/DropdownMenuItem";
+import MenuItemContent from "../../ui/dropdownMenu/DropdownMenuItemContent";
+import { getDropdownMenuItemClassName } from "../../ui/dropdownMenu/common";
 import {
   FontFamilyCodeIcon,
   FontFamilyHeadingIcon,
@@ -113,10 +114,11 @@ export const FontPickerList = React.memo(
     onClose,
     onResetTopPicks,
   }: FontPickerListProps) => {
-    const { container } = useExcalidrawContainer();
-    const app = useApp();
-    const { fonts } = app;
-    const { showDeprecatedFonts } = useAppProps();
+    const { container } = useEditorContainer();
+    const fonts = useEditorFonts();
+    const getEditorState = useGetEditorState();
+    const isEditingText = !!getEditorState().editingTextElement;
+    const { showDeprecatedFonts } = useEditorProps();
     const stylesPanelMode = useStylesPanelMode();
     // present only when the top picks are customizable
     const dnd = useFontPickerDnD();
@@ -220,7 +222,7 @@ export const FontPickerList = React.memo(
       (fontFamily: FontFamilyValues) => {
         // Save caret position before font selection if editing text
         let savedSelection: { start: number; end: number } | null = null;
-        if (app.state.editingTextElement) {
+        if (getEditorState().editingTextElement) {
           const textEditor = document.querySelector(
             ".excalidraw-wysiwyg",
           ) as HTMLTextAreaElement;
@@ -235,7 +237,7 @@ export const FontPickerList = React.memo(
         onSelect(fontFamily);
 
         // Restore caret position after font selection if editing text
-        if (app.state.editingTextElement && savedSelection) {
+        if (getEditorState().editingTextElement && savedSelection) {
           setTimeout(() => {
             const textEditor = document.querySelector(
               ".excalidraw-wysiwyg",
@@ -248,7 +250,7 @@ export const FontPickerList = React.memo(
           }, 0);
         }
       },
-      [onSelect, app.state.editingTextElement],
+      [onSelect, getEditorState],
     );
 
     const onKeyDown = useCallback<KeyboardEventHandler<HTMLDivElement>>(
@@ -389,7 +391,7 @@ export const FontPickerList = React.memo(
           onClose();
 
           // Refocus text editor when font picker closes if we were editing text
-          if (app.state.editingTextElement) {
+          if (getEditorState().editingTextElement) {
             setTimeout(() => {
               const textEditor = document.querySelector(
                 ".excalidraw-wysiwyg",
@@ -402,7 +404,7 @@ export const FontPickerList = React.memo(
         }}
         onPointerLeave={onLeave}
         onKeyDown={onKeyDown}
-        preventAutoFocusOnTouch={!!app.state.editingTextElement}
+        preventAutoFocusOnTouch={isEditingText}
       >
         {stylesPanelMode === "full" && (
           <QuickSearch

@@ -12,7 +12,7 @@ import type { FontFamilyValues } from "@excalidraw/element/types";
 
 import { Fonts } from "../../fonts";
 import { t } from "../../i18n";
-import { ButtonSeparator } from "../ButtonSeparator";
+import { ButtonSeparator } from "../../ui/ButtonSeparator";
 import {
   FontFamilyCodeIcon,
   FontFamilyNormalIcon,
