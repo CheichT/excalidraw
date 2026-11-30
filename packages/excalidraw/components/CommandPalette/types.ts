@@ -40,6 +40,10 @@ export type CommandPaletteItem = {
   /** if false, command will not show while in view mode */
   viewMode?: boolean;
   perform: (data: {
+    /**
+     * @deprecated Editor internals: will be removed in the next major version.
+     * Use `excalidrawAPI.executeAction(name)` to run an action.
+     */
     actionManager: ActionManager;
     event: React.MouseEvent | React.KeyboardEvent | KeyboardEvent;
   }) => void;
