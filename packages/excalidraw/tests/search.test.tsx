@@ -1,3 +1,4 @@
+import { render as renderReact } from "@testing-library/react";
 import React from "react";
 
 import {
@@ -18,6 +19,8 @@ import { API } from "./helpers/api";
 import { Keyboard } from "./helpers/ui";
 import { updateTextEditor } from "./queries/dom";
 import { act, render, waitFor } from "./test-utils";
+
+import type { ExcalidrawImperativeAPI } from "../types";
 
 const { h } = window;
 
@@ -193,5 +196,75 @@ describe("search", () => {
     await waitFor(() => {
       expect(h.app.state.searchMatches?.matches.length).toBe(3);
     });
+  });
+});
+
+describe("search with two editors on the page", () => {
+  it("should keep each editor's search query separate", async () => {
+    const apis: Record<"a" | "b", ExcalidrawImperativeAPI | null> = {
+      a: null,
+      b: null,
+    };
+    const { unmount } = renderReact(
+      <>
+        {(["a", "b"] as const).map((key) => (
+          <div key={key} data-testid={`editor-${key}`}>
+            <Excalidraw
+              initialData={{
+                elements: [
+                  API.createElement({ type: "text", text: "test one" }),
+                ],
+              }}
+              onExcalidrawAPI={(api) => {
+                apis[key] = api;
+              }}
+            />
+          </div>
+        ))}
+      </>,
+    );
+
+    try {
+      await waitFor(() => {
+        expect(apis.a?.getAppState().isLoading).toBe(false);
+        expect(apis.b?.getAppState().isLoading).toBe(false);
+      });
+      const a = apis.a!;
+      const b = apis.b!;
+
+      act(() => {
+        for (const api of [a, b]) {
+          api.toggleSidebar({
+            name: DEFAULT_SIDEBAR.name,
+            tab: CANVAS_SEARCH_TAB,
+            force: true,
+          });
+        }
+      });
+
+      const getSearchInput = (key: "a" | "b") =>
+        document.querySelector<HTMLInputElement>(
+          `[data-testid="editor-${key}"] .${CLASSES.SEARCH_MENU_INPUT_WRAPPER} input`,
+        );
+      await waitFor(() => {
+        expect(getSearchInput("a")).not.toBeNull();
+        expect(getSearchInput("b")).not.toBeNull();
+      });
+
+      // start both editors from an empty query
+      updateTextEditor(getSearchInput("a")!, "");
+      updateTextEditor(getSearchInput("b")!, "");
+      await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+
+      // typing in editor A must not change editor B's query or results
+      updateTextEditor(getSearchInput("a")!, "test");
+      await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+
+      expect(getSearchInput("a")!.value).toBe("test");
+      expect(getSearchInput("b")!.value).toBe("");
+      expect(b.getAppState().searchMatches).toBeNull();
+    } finally {
+      unmount();
+    }
   });
 });

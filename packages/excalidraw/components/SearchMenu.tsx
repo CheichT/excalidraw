@@ -53,10 +53,30 @@ import {
 
 import "./SearchMenu.scss";
 
+import type { PrimitiveAtom } from "../editor-jotai";
 import type { AppClassProperties, SearchMatch } from "../types";
 
-const searchQueryAtom = atom<string>("");
-export const searchItemInFocusAtom = atom<number | null>(null);
+type SearchAtoms = {
+  query: PrimitiveAtom<string>;
+  itemInFocus: PrimitiveAtom<number | null>;
+};
+
+// the editor jotai store is shared by every editor on the page, so the search
+// state is kept per editor: otherwise typing in one editor's search would
+// change the query (and results) of every other editor
+const searchAtomsByApp = new WeakMap<AppClassProperties, SearchAtoms>();
+
+export const getSearchAtoms = (app: AppClassProperties): SearchAtoms => {
+  let searchAtoms = searchAtomsByApp.get(app);
+  if (!searchAtoms) {
+    searchAtoms = {
+      query: atom<string>(""),
+      itemInFocus: atom<number | null>(null),
+    };
+    searchAtomsByApp.set(app, searchAtoms);
+  }
+  return searchAtoms;
+};
 
 const SEARCH_DEBOUNCE = 350;
 
@@ -86,7 +106,9 @@ export const SearchMenu = () => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [inputValue, setInputValue] = useAtom(searchQueryAtom);
+  const searchAtoms = getSearchAtoms(app);
+
+  const [inputValue, setInputValue] = useAtom(searchAtoms.query);
   const searchQuery = inputValue.trim() as SearchQuery;
 
   const [isSearching, setIsSearching] = useState(false);
@@ -98,7 +120,7 @@ export const SearchMenu = () => {
   const searchedQueryRef = useRef<SearchQuery | null>(null);
   const lastSceneNonceRef = useRef<number | undefined>(undefined);
 
-  const [focusIndex, setFocusIndex] = useAtom(searchItemInFocusAtom);
+  const [focusIndex, setFocusIndex] = useAtom(searchAtoms.itemInFocus);
   const elementsMap = app.scene.getNonDeletedElementsMap();
 
   useEffect(() => {

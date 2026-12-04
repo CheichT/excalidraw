@@ -416,7 +416,7 @@ import LayerUI from "./LayerUI";
 import { ElementCanvasButton } from "./MagicButton";
 import { SVGLayer } from "./SVGLayer";
 import Spinner from "./Spinner";
-import { searchItemInFocusAtom } from "./SearchMenu";
+import { getSearchAtoms } from "./SearchMenu";
 import { isSidebarDockedAtom } from "./Sidebar/Sidebar";
 import { hideTooltip } from "./Tooltip";
 import { StaticCanvas, InteractiveCanvas } from "./canvases";
@@ -7563,7 +7563,7 @@ class App extends React.Component<AppProps, AppState> {
           },
         };
       });
-      this.updateEditorAtom(searchItemInFocusAtom, null);
+      this.updateEditorAtom(getSearchAtoms(this).itemInFocus, null);
     }
 
     if (editorJotaiStore.get(convertElementTypePopupAtom)) {
