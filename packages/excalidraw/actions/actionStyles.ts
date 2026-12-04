@@ -38,7 +38,10 @@ import {
 
 import { CaptureUpdateAction } from "@excalidraw/history";
 
-import type { ExcalidrawTextElement } from "@excalidraw/element/types";
+import type {
+  ExcalidrawElement,
+  ExcalidrawTextElement,
+} from "@excalidraw/element/types";
 
 import { paintIcon } from "../components/icons";
 
@@ -56,19 +59,21 @@ export const actionCopyStyles = register({
   icon: paintIcon,
   trackEvent: { category: "element" },
   perform: (elements, appState, formData, app) => {
-    const elementsCopied = [];
     const element = elements.find((el) => appState.selectedElementIds[el.id]);
-    elementsCopied.push(element);
-    if (element && hasBoundTextElement(element)) {
+    // nothing selected: keep the previously copied styles and don't confirm
+    // a copy that didn't happen
+    if (!element) {
+      return false;
+    }
+    const elementsCopied: (ExcalidrawElement | null)[] = [element];
+    if (hasBoundTextElement(element)) {
       const boundTextElement = getBoundTextElement(
         element,
         app.scene.getNonDeletedElementsMap(),
       );
       elementsCopied.push(boundTextElement);
     }
-    if (element) {
-      copiedStyles = JSON.stringify(elementsCopied);
-    }
+    copiedStyles = JSON.stringify(elementsCopied);
     return {
       appState: {
         ...appState,
